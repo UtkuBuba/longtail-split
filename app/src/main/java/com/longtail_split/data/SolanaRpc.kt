@@ -89,7 +89,27 @@ class SolanaRpc(private val url: String) {
         return out
     }
 
+    /** Token-2022 accounts (jsonParsed), used for the Seeker Genesis Token check. */
+    suspend fun token2022Accounts(owner: String): JsonElement = call(
+        "getTokenAccountsByOwner",
+        buildJsonArray {
+            add(JsonPrimitive(owner))
+            add(cfg("programId" to "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"))
+            add(cfg("encoding" to "jsonParsed", "commitment" to "confirmed"))
+        },
+    )
+
+    suspend fun multipleAccounts(addresses: List<String>): JsonElement = call(
+        "getMultipleAccounts",
+        buildJsonArray {
+            add(buildJsonArray { addresses.forEach { add(JsonPrimitive(it)) } })
+            add(cfg("encoding" to "jsonParsed", "commitment" to "confirmed"))
+        },
+    )
+
     companion object {
+        val MAINNET = SolanaRpc("https://api.mainnet-beta.solana.com")
+
         fun forCluster(cluster: String) = SolanaRpc(if (cluster == "mainnet") "https://api.mainnet-beta.solana.com" else "https://api.devnet.solana.com")
     }
 }

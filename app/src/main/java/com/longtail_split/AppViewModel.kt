@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.funkatronics.encoders.Base58
 import com.longtail_split.core.BillPayload
 import com.longtail_split.core.Fiat
+import com.longtail_split.core.SeekerGenesis
 import com.longtail_split.core.SettlementParser
 import com.longtail_split.core.Split
 import com.longtail_split.data.BillStore
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.jsonObject
 import java.util.Base64
 import java.util.Currency
 import java.util.Locale
@@ -71,6 +73,8 @@ data class PayState(
     val quoteLoading: Boolean = false,
     val quoteError: String? = null,
     val chart: List<Double> = emptyList(),
+    // CoinGecko prices in the bill's currency, for the token picker.
+    val prices: ProxyApi.Prices? = null,
     val paying: Boolean = false,
     val payStep: String? = null,
     val payError: String? = null,
@@ -180,8 +184,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _wallet.value = Wallet()
     }
 
+    /**
+     * Seeker Genesis Token check against mainnet, run on this phone (SGTs only exist on
+     * mainnet, whatever cluster payments use). Falls back to the proxy's check.
+     */
+    suspend fun isSeeker(address: String): Boolean? = try {
+        val mints = SeekerGenesis.candidateMints(SolanaRpc.MAINNET.token2022Accounts(address))
+        if (mints.isEmpty()) false
+        else (SolanaRpc.MAINNET.multipleAccounts(mints.take(50)).jsonObject["value"] as? kotlinx.serialization.json.JsonArray).orEmpty().any { SeekerGenesis.isSgtMint(it) }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        Log.w(TAG, "on-device SGT check failed, asking the proxy", e)
+        runCatching { api.seeker(address).seeker }.getOrNull()
+    }
+
     private fun checkMySeeker(address: String) = viewModelScope.launch {
-        val s = runCatching { api.seeker(address).seeker }.getOrNull()
+        val s = isSeeker(address)
         _wallet.update { if (it.address == address) it.copy(seeker = s) else it }
     }
 
@@ -274,6 +292,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch { store.upsert(HistoryEntry(bill, "host", updatedAt = System.currentTimeMillis())) }
         setFiat(fiat)
+        if (screen is Screen.CreateBill) screens.removeAt(screens.lastIndex)
         go(Screen.HostBill(bill.id))
         return bill.id
     }
@@ -337,8 +356,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun loadPayContext(bill: BillPayload) {
         viewModelScope.launch {
-            val s = runCatching { api.seeker(bill.host).seeker }.getOrNull()
+            val s = isSeeker(bill.host)
             _pay.update { if (it?.bill?.id == bill.id) it.copy(hostSeeker = s) else it }
+        }
+        viewModelScope.launch {
+            val p = runCatching { api.prices(bill.fiat) }.getOrNull()
+            _pay.update { if (it?.bill?.id == bill.id) it.copy(prices = p) else it }
         }
         val usdc = loadConfig()?.usdcMint
         val paid = mutableMapOf<Int, PaymentRecord>()

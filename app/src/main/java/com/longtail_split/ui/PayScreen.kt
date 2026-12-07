@@ -124,7 +124,7 @@ fun PayScreen(vm: AppViewModel, activity: ComponentActivity) {
                         config?.tokens.orEmpty().forEach { t ->
                             val bal = (wallet.balances[t.symbol] ?: 0L) / Math.pow(10.0, t.decimals.toDouble())
                             val selected = s.symbol == t.symbol
-                            val fiatVal = prices?.takeIf { it.fiat == bill.fiat }?.tokens?.get(t.symbol)?.fiat?.let { it * bal }
+                            val fiatVal = (s.prices ?: prices?.takeIf { it.fiat == bill.fiat })?.tokens?.get(t.symbol)?.fiat?.let { it * bal }
                             Column(
                                 Modifier.clip(RoundedCornerShape(16.dp)).border(1.5.dp, if (selected) Mint else Line, RoundedCornerShape(16.dp))
                                     .background(if (selected) Mint.copy(alpha = 0.08f) else PanelHigh)
