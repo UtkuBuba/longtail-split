@@ -1,0 +1,16 @@
+name = "longtail-split-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+CLUSTER = "devnet"
+COINGECKO_PLAN = "pro"
+# Public addresses of the devnet demo mints (created by scripts/setup-devnet.ts).
+DEVNET_MINTS = '{"USDC":"9i1u5Pmhiuk4FZUah3vusxXwsLJkZJVQrGhQnKbn7bep","SKR":"3B795xUCUAPviJxrsgmxeNisgaVBSTNtxpi9bJLyCEPe","BONK":"8LTBXYoBaBWMKgvuaZpUtdXgKvPA4mZY24fS36BvHZ2n","JUP":"8YnrdFasK1ZFz9es9dnj4ZhmiNm7DzEk2uRzdZwqF6AC"}'
+
+# Secrets (never in this file):  wrangler secret put COINGECKO_API_KEY | QUOTE_SECRET | DESK_SECRET_KEY
+# Rate limits: wrangler kv namespace create RATE_KV, then uncomment:
+# [[kv_namespaces]]
+# binding = "RATE_KV"
+# id = "<id>"
