@@ -6,6 +6,7 @@ import { aggregatePools, computeQuote, toRaw, type PoolLiquidity } from './quote
 import { signToken, verifyToken } from './sign.ts'
 import { buildDeskTransaction, buildFaucetTransaction, deskSignerFromSecret, lifetime } from './desk.ts'
 import { buildJupiterTransaction } from './jupiter.ts'
+import { FAVICON_PNG_B64 } from './favicon.ts'
 import { FIATS, parseDevnetMints, TOKENS, tokenBySymbol, USDC_MAINNET, type Cluster, type TokenInfo } from './tokens.ts'
 
 export interface Env {
@@ -83,6 +84,9 @@ app.onError((err, c) => {
 })
 
 app.get('/', (c) => c.json({ name: 'longtail-split-proxy', ok: true, attribution: ATTRIBUTION }))
+
+const favicon = Uint8Array.from(atob(FAVICON_PNG_B64), (c) => c.charCodeAt(0))
+app.get('/favicon.ico', () => new Response(favicon, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }))
 
 app.get('/v1/health', (c) => c.json({ ok: true, cluster: cluster(c.env), coingecko: cg(c.env).mode }))
 

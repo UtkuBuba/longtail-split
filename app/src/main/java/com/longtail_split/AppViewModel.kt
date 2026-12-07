@@ -330,6 +330,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return null
     }
 
+    // ---------- sample bill (one-device demo) ----------
+
+    /**
+     * Devnet only: a fresh sample bill hosted by a demo address, so anyone with one phone can
+     * walk the whole friend flow (and then watch the host's live screen for that bill).
+     */
+    fun openSampleBill() {
+        val names = listOf("Host", "You", "Ben", "Cem")
+        val bill = BillPayload(
+            id = BillPayload.newId(),
+            host = SAMPLE_HOST,
+            fiat = _fiat.value.takeIf { it in setOf("czk", "eur", "usd", "try", "gbp", "pln") } ?: "czk",
+            title = "Sample: team dinner",
+            seats = Split.equal(Fiat.toMinor(java.math.BigDecimal(if (_fiat.value in setOf("czk", "try")) 1200 else 60), _fiat.value.takeIf { it in setOf("czk", "eur", "usd", "try", "gbp", "pln") } ?: "czk"), names)
+                .map { BillPayload.Seat(it.name, it.minor) },
+            hostSeat = 0,
+            cluster = cluster,
+            ts = System.currentTimeMillis(),
+        )
+        // Keep a host-side entry too, so "See the host's screen" works on this phone.
+        viewModelScope.launch { store.upsert(HistoryEntry(bill, "host", updatedAt = System.currentTimeMillis())) }
+        openLink(bill.toUri())
+    }
+
+    fun isSampleHost(host: String) = host == SAMPLE_HOST
+
     // ---------- payer ----------
 
     fun openLink(text: String): Boolean {
@@ -497,5 +523,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "LongtailSplit"
+
+        /** Receive-only demo address for sample bills (devnet; nobody needs its key). */
+        const val SAMPLE_HOST = "2HT1xS9JUEYhZ85HHkM5hetT5TBZzMnsnjNRA6BeevxP"
     }
 }

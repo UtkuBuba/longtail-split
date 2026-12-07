@@ -21,6 +21,9 @@ export class CoinGeckoError extends Error {
 
 type CacheEntry = { at: number; ttl: number; value: unknown }
 const memo = new Map<string, CacheEntry>()
+// COINGECKO_PLAN=auto (default): try the pro root first; a demo key gets a 400/401 there, after
+// which this isolate uses the demo root.
+let demoDetected = false
 
 export class CoinGecko {
   private readonly base: string
@@ -28,13 +31,18 @@ export class CoinGecko {
   private readonly headers: Record<string, string>
   readonly mode: 'pro' | 'demo' | 'public'
 
+  private readonly key: string | undefined
+  private readonly plan: string
+
   constructor(
     env: CgEnv,
     private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init),
   ) {
-    const key = env.COINGECKO_API_KEY?.trim()
+    const key = env.COINGECKO_API_KEY?.trim() || undefined
+    this.key = key
+    this.plan = env.COINGECKO_PLAN ?? 'auto'
     this.headers = { accept: 'application/json', 'user-agent': 'longtail-split-proxy/1.0' }
-    if (key && env.COINGECKO_PLAN !== 'demo') {
+    if (key && this.plan !== 'demo' && !(this.plan === 'auto' && demoDetected)) {
       this.mode = 'pro'
       this.base = 'https://pro-api.coingecko.com/api/v3'
       this.onchainBase = `${this.base}/onchain`
@@ -55,7 +63,12 @@ export class CoinGecko {
     const hit = memo.get(url)
     const now = Date.now()
     if (hit && now - hit.at < hit.ttl) return hit.value as T
-    const res = await this.fetchImpl(url, { headers: this.headers })
+    let res = await this.fetchImpl(url, { headers: this.headers })
+    if (this.mode === 'pro' && this.plan === 'auto' && (res.status === 400 || res.status === 401) && this.key) {
+      demoDetected = true
+      const demoUrl = url.replace('https://pro-api.coingecko.com', 'https://api.coingecko.com')
+      res = await this.fetchImpl(demoUrl, { headers: { accept: 'application/json', 'user-agent': this.headers['user-agent'], 'x-cg-demo-api-key': this.key } })
+    }
     if (!res.ok) {
       // Serve a stale value rather than fail the payer when CoinGecko rate-limits briefly.
       if (hit && now - hit.at < 10 * 60_000) return hit.value as T

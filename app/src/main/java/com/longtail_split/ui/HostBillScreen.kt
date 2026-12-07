@@ -82,6 +82,7 @@ fun HostBillScreen(vm: AppViewModel, billId: String) {
     val usdcRate = prices?.takeIf { it.fiat == bill.fiat }?.tokens?.get("USDC")?.fiat
 
     Column(Modifier.fillMaxSize()) {
+        if (vm.isSampleHost(bill.host)) Text("Sample host view: this is what the host's phone shows", color = Amber, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         TopBar(bill.title, onBack = { vm.back() }) {
             IconButton(onClick = {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")

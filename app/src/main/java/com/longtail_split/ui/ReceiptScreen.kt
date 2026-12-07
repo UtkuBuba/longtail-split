@@ -58,6 +58,7 @@ fun ReceiptScreen(vm: AppViewModel, billId: String, seat: Int) {
             }
         }
         Column(Modifier.padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (vm.isSampleHost(e.bill.host)) OutlinedButton(onClick = { vm.go(Screen.HostBill(e.bill.id)) }, modifier = Modifier.fillMaxWidth()) { Text("See the host's screen") }
             if (p != null) OutlinedButton(onClick = { openUrl(context, vm.explorerTx(p.signature)) }, modifier = Modifier.fillMaxWidth()) { Text("View on Solana Explorer") }
             Button(onClick = { vm.go(Screen.Home) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Done", fontWeight = FontWeight.SemiBold) }
         }

@@ -102,6 +102,19 @@ fun HomeScreen(vm: AppViewModel, activity: ComponentActivity) {
             }
         }
 
+        if (vm.cluster == "devnet") item {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PanelHigh).clickable { vm.openSampleBill() }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Only one phone? Pay a sample bill", fontWeight = FontWeight.SemiBold)
+                    Text("Walk the friend flow on devnet, then watch the host's screen update.", color = TextLo, fontSize = 12.sp)
+                }
+                Text("Try →", color = Mint, fontWeight = FontWeight.SemiBold)
+            }
+        }
+
         item {
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,7 +231,7 @@ private fun HistoryRow(e: HistoryEntry, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(com.longtail_split.ui.theme.Panel).clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(e.bill.title, fontWeight = FontWeight.SemiBold, color = TextHi)
-            val sub = if (e.role == "host") "You split · ${Fiat.format(e.bill.totalMinor, e.bill.fiat)}" else "You paid · ${Fiat.format(e.bill.seats[e.seat ?: 0].minor, e.bill.fiat)}"
+            val sub = if (e.role == "host" && e.bill.host == AppViewModel.SAMPLE_HOST) "Sample host view · ${Fiat.format(e.bill.totalMinor, e.bill.fiat)}" else if (e.role == "host") "You split · ${Fiat.format(e.bill.totalMinor, e.bill.fiat)}" else "You paid · ${Fiat.format(e.bill.seats[e.seat ?: 0].minor, e.bill.fiat)}"
             Text(sub + " · " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(e.bill.ts)), color = TextLo, fontSize = 12.sp)
         }
         when {
