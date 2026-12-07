@@ -6,7 +6,7 @@
 
 A native Android app for Solana Seeker, built for the Superteam × CoinGecko *Long Tail* hackathon (Seeker Mobile Apps track).
 
-- **APK:** [Releases → longtail-split-1.0.0.apk](../../releases/latest)
+- **APK:** [longtail-split-1.0.0.apk](https://github.com/UtkuBuba/longtail-split/releases/download/v1.0.0/longtail-split-1.0.0.apk) (all releases: [Releases](https://github.com/UtkuBuba/longtail-split/releases))
 - **Demo video (3 min):** _link added at submission_
 
 | Home | Host: show QR / tap | Friend: live quote | Host sees it settle |

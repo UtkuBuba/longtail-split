@@ -3,10 +3,10 @@
 Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data. Deadline: 15 Dec 2026, 23:59 UTC.
 
 ## 1. Public GitHub repository
-`https://github.com/<you>/longtail-split`
+`https://github.com/UtkuBuba/longtail-split`
 
 ## 2. Link to your installable APK
-`https://github.com/<you>/longtail-split/releases/download/v1.0.0/longtail-split-1.0.0.apk`
+`https://github.com/UtkuBuba/longtail-split/releases/download/v1.0.0/longtail-split-1.0.0.apk`
 
 ## 3. Demo video (≤ 3 min)
 `<YouTube/Loom link>`
