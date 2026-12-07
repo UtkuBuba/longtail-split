@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -8,11 +9,17 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.longtail_split"
+        applicationId = "app.longtailsplit"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+
+        // The CoinGecko proxy (Cloudflare Worker). No API key is ever in the app.
+        buildConfigField("String", "PROXY_URL", "\"${project.findProperty("proxyUrl") ?: "https://longtail-split-proxy.workers.dev"}\"")
+        // Identity shown in the wallet's consent sheet (must be https).
+        buildConfigField("String", "IDENTITY_URI", "\"${project.findProperty("identityUri") ?: "https://longtail-split-proxy.workers.dev"}\"")
+        buildConfigField("String", "CLUSTER", "\"${project.findProperty("cluster") ?: "devnet"}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -33,6 +40,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -50,7 +58,17 @@ dependencies {
     implementation(libs.multimult)
     implementation(libs.seeker.connect)
     implementation(libs.seeker.connect.compose)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.zxing.core)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
