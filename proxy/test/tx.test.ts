@@ -3,8 +3,8 @@ import { AccountRole, address, generateKeyPairSigner } from '@solana/kit'
 import { SYSTEM_PROGRAM_ADDRESS } from '@solana-program/system'
 import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token'
 import { MEMO_PROGRAM_ADDRESS } from '@solana-program/memo'
-import { ata, buildDeskInstructions, memoText } from '../src/desk'
-import { signToken, verifyToken } from '../src/sign'
+import { ata, buildDeskInstructions, memoText } from '../src/desk.ts'
+import { signToken, verifyToken } from '../src/sign.ts'
 
 const SECRET = 'test-secret-that-is-long-enough-123'
 

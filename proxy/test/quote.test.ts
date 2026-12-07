@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aggregatePools, computeQuote, estimateImpactPct, fromRaw, THRESHOLDS, toRaw, type PoolLiquidity } from '../src/quote'
+import { aggregatePools, computeQuote, estimateImpactPct, fromRaw, THRESHOLDS, toRaw, type PoolLiquidity } from '../src/quote.ts'
 
 const deepPools: PoolLiquidity = { totalReserveUsd: 50_000_000, topPoolReserveUsd: 30_000_000, topPoolName: 'X / USDC', volume24hUsd: 9_000_000, poolCount: 20 }
 

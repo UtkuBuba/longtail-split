@@ -20,7 +20,7 @@ import {
 import { getAddMemoInstruction } from '@solana-program/memo'
 import { getTransferSolInstruction } from '@solana-program/system'
 import { getCreateAssociatedTokenIdempotentInstruction } from '@solana-program/token'
-import { ata, memoText, withReference, type Rpc } from './desk'
+import { ata, memoText, withReference, type Rpc } from './desk.ts'
 
 const JUP = 'https://lite-api.jup.ag/swap/v1'
 

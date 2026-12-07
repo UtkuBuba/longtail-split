@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -24,8 +26,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing: keystore.properties lives outside the repo (see README). Without it the
+    // release build is unsigned.
+    val keystoreProps = rootProject.file(System.getenv("LONGTAIL_KEYSTORE_PROPS") ?: "../keys/keystore.properties")
+    signingConfigs {
+        if (keystoreProps.exists()) create("release") {
+            val p = Properties().apply { keystoreProps.inputStream().use { load(it) } }
+            storeFile = file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

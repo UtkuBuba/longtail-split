@@ -1,12 +1,12 @@
 import { Hono, type Context } from 'hono'
 import { address, createSolanaRpc, isAddress, type Address } from '@solana/kit'
 import { hasSeekerGenesisToken } from '@solana-mobile/skr-genesis-token'
-import { CoinGecko, CoinGeckoError } from './coingecko'
-import { aggregatePools, computeQuote, toRaw, type PoolLiquidity } from './quote'
-import { signToken, verifyToken } from './sign'
-import { buildDeskTransaction, buildFaucetTransaction, deskSignerFromSecret, lifetime } from './desk'
-import { buildJupiterTransaction } from './jupiter'
-import { FIATS, parseDevnetMints, TOKENS, tokenBySymbol, USDC_MAINNET, type Cluster, type TokenInfo } from './tokens'
+import { CoinGecko, CoinGeckoError } from './coingecko.ts'
+import { aggregatePools, computeQuote, toRaw, type PoolLiquidity } from './quote.ts'
+import { signToken, verifyToken } from './sign.ts'
+import { buildDeskTransaction, buildFaucetTransaction, deskSignerFromSecret, lifetime } from './desk.ts'
+import { buildJupiterTransaction } from './jupiter.ts'
+import { FIATS, parseDevnetMints, TOKENS, tokenBySymbol, USDC_MAINNET, type Cluster, type TokenInfo } from './tokens.ts'
 
 export interface Env {
   CLUSTER?: string
