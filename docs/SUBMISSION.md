@@ -9,7 +9,7 @@ Listing: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-co
 `https://github.com/UtkuBuba/longtail-split/releases/download/v1.0.0/longtail-split-1.0.0.apk`
 
 ## 3. Demo video (≤ 3 min)
-`<YouTube/Loom link>`
+`https://youtu.be/gzHPNg321ec`
 
 ## 4. Project name and one-line pitch
 **Longtail Split.** Split the bill in your local currency. Friends tap your phone and pay with any token they hold, priced live by CoinGecko, and you receive USDC.
