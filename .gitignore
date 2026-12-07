@@ -15,3 +15,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# demo recordings (uploaded to YouTube/Loom, not committed)
+docs/*.mp4
