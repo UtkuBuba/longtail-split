@@ -18,9 +18,9 @@ android {
         versionName = "1.0.0"
 
         // The CoinGecko proxy (Cloudflare Worker). No API key is ever in the app.
-        buildConfigField("String", "PROXY_URL", "\"${project.findProperty("proxyUrl") ?: "https://longtail-split-proxy.workers.dev"}\"")
+        buildConfigField("String", "PROXY_URL", "\"${project.findProperty("proxyUrl") ?: "https://longtail-split-proxy.ahmetutkubayri.workers.dev"}\"")
         // Identity shown in the wallet's consent sheet (must be https).
-        buildConfigField("String", "IDENTITY_URI", "\"${project.findProperty("identityUri") ?: "https://longtail-split-proxy.workers.dev"}\"")
+        buildConfigField("String", "IDENTITY_URI", "\"${project.findProperty("identityUri") ?: "https://longtail-split-proxy.ahmetutkubayri.workers.dev"}\"")
         buildConfigField("String", "CLUSTER", "\"${project.findProperty("cluster") ?: "devnet"}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

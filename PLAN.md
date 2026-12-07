@@ -28,6 +28,21 @@ Jupiter and real DEX liquidity are mainnet-only. On devnet we run a **settlement
 - If either leg fails, nothing moves. This is the same shape as a mainnet RFQ fill, and it is honest: the README says it is a devnet desk, not a DEX.
 - A devnet **faucet** endpoint gives a new wallet demo tokens (rate-limited per wallet), so a judge can pay with SKR, BONK or JUP within a minute of installing.
 
+### Changes after building (07.12)
+
+- **No convenience fee.**
+  - A fee on mainnet would need a separate fee account per input mint in the Jupiter route. A fee that only exists on devnet would be fake.
+  - The SGT perk is the "Seeker verified host" badge, which is an anti-scam trust signal, plus a Seeker badge on your own wallet. SKR is a first-class payment token.
+- **SGT check runs on the payer's phone** against `api.mainnet-beta.solana.com`.
+  - Free public RPCs that accept Cloudflare egress refuse the indexed `getTokenAccountsByOwner` call without a token.
+  - Checking the host's address on the payer's own phone is also more trust-minimised. The proxy endpoint stays as a fallback when `MAINNET_RPC_URL` is set.
+- **No RPC on the Worker's payment path.**
+  - `api.*.solana.com` block Cloudflare Workers. The phone sends a recent blockhash; the Worker builds the transaction and signs as the desk. The phone submits.
+  - The faucet works the same way: the desk fully signs, the phone submits.
+- **Wallet signs, app submits.** The Fake Wallet's own submission failed with "Blockhash not found" because its preflight commitment differed. `signTransactions` with our own submission is robust; `signAndSendTransactions` is the fallback.
+- **One-device sample bill** (devnet). Most judges have one phone or emulator. They pay a sample bill hosted by a receive-only demo address, then open that bill's host view.
+- **Worker URL:** https://longtail-split-proxy.ahmetutkubayri.workers.dev
+
 ### 3. Proxy: Cloudflare Workers (user's free account), TypeScript + Hono
 
 - CoinGecko key as a Worker secret. It is never in the APK or the repo. Keyless fallback for local development: CoinGecko public `simple/price` and GeckoTerminal public onchain endpoints (same CoinGecko data).
@@ -56,9 +71,9 @@ Jupiter and real DEX liquidity are mainnet-only. On devnet we run a **settlement
 - **History:** every bill hosted or paid, with seat status and Solana Explorer links. Stored locally.
 - **Seeker extras:**
   - Pay with SKR.
-  - The Seeker Genesis Token check through the proxy, against mainnet:
+  - The Seeker Genesis Token check, run on the phone against mainnet:
     - A "Seeker verified host" badge on the pay screen. This is an anti-scam trust signal; the address that holds the SGT is the address the payment goes to, so the badge cannot be borrowed.
-    - SGT holders and SKR payments skip the 0.3 % convenience fee.
+    - A Seeker badge on your own wallet.
   - "Connect with Seeker" button (Seeker Connect).
 - **Attribution:** "Price data by CoinGecko" with the logo and a link, wherever a price is shown.
 
